@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рождественский кошмар</title>
+<meta name="claude:search" content="Интерактивный сайт про игровой режим для Rust: Рождественский кошмар. Шесть шагов: старт, выбор предметов, стройка дома с таймером, защита, атака за новогодних злодеев и расчёт для сервера. Тёмная снежная тема, игровой интерфейс, демо правил и способностей.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+/* Идея: ночной снежный экран игры. Шаги идут по одному, как этапы раунда. */
+:root{--night:#0a0f1f;--deep:#0f1730;--panel:#151e3b;--line:#2a3766;--snow:#eaf2ff;--mute:#93a3cc;--red:#e5384f;--green:#35c27a;--gold:#f2b84a;--ice:#7fd3ff;--wood:#a4733f;--stone:#8b93a1;--disp:'Russo One','Arial Black',Impact,sans-serif;--body:'Golos Text','Segoe UI',Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--night);color:var(--snow);font-family:var(--body);font-size:16px;line-height:1.5;color-scheme:dark}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;text-wrap:balance;letter-spacing:.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="g-door" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="1"/><circle cx="15" cy="12" r="1" fill="currentColor"/></symbol>
+<symbol id="g-barricade" viewBox="0 0 24 24"><path d="M4 6l16 12M20 6L4 18M3 12h18"/></symbol>
+<symbol id="g-mine" viewBox="0 0 24 24"><circle cx="12" cy="14" r="5"/><path d="M12 5v4M5 14H3M21 14h-2M7 9L5.5 7.5M17 9l1.5-1.5"/></symbol>
+<symbol id="g-trap" viewBox="0 0 24 24"><path d="M3 15l3-6 3 6 3-6 3 6 3-6 3 6M3 18h18"/></symbol>
+<symbol id="g-turret" viewBox="0 0 24 24"><rect x="5" y="14" width="14" height="6" rx="1"/><path d="M12 14V9M12 9h8"/><circle cx="12" cy="9" r="2"/></symbol>
+<symbol id="g-flame" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></symbol>
+<symbol id="g-ladder" viewBox="0 0 24 24"><path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"/></symbol>
+<symbol id="g-wall" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><path d="M3 10h18M3 15h18M9 5v5M15 10v5M9 15v4"/></symbol>
+<symbol id="g-log" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="5" rx="2.5"/><rect x="5" y="13" width="14" height="5" rx="2.5"/></symbol>
+<symbol id="g-ore" viewBox="0 0 24 24"><path d="M12 3l8 5v8l-8 5-8-5V8z"/><path d="M4 8l8 5 8-5M12 13v8"/></symbol>
+<symbol id="g-grenade" viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="6" ry="7"/><path d="M9 7h6M12 7V4h4"/></symbol>
+<symbol id="g-gun" viewBox="0 0 24 24"><path d="M3 9h14l2 2v2h-6l-1 5H8l1-5H3z"/></symbol>
+<symbol id="g-bow" viewBox="0 0 24 24"><path d="M6 3c8 3 8 15 0 18M6 3v18M4 12h16M17 9l3 3-3 3"/></symbol>
+<symbol id="g-medic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></symbol>
+<symbol id="g-bolt" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 9-13h-6z"/></symbol>
+<symbol id="g-sandbag" viewBox="0 0 24 24"><rect x="3" y="13" width="9" height="6" rx="3"/><rect x="12" y="13" width="9" height="6" rx="3"/><rect x="7.5" y="6" width="9" height="6" rx="3"/></symbol>
+<symbol id="g-spike" viewBox="0 0 24 24"><path d="M3 20h18M4 20l3-11 3 11M10 20l3-13 3 13M16 20l2-8 2 8"/></symbol>
+<symbol id="g-tree" viewBox="0 0 24 24"><path d="M12 21v-5M12 3l6 8h-3l4 6H5l4-6H6z"/></symbol>
+<symbol id="g-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+<symbol id="g-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="g-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="g-chevl" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+</defs>
+</svg>
+
+<style>
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.top{position:sticky;top:0;z-index:20;background:rgba(10,15,31,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.top-in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:20px}
+.brand{font-family:var(--disp);font-size:15px;color:var(--snow);white-space:nowrap}
+.brand b{color:var(--red);font-weight:400}
+#steps{display:flex;gap:4px;margin-left:auto;list-style:none;padding:0;margin-top:0;margin-bottom:0}
+#steps button{display:flex;align-items:center;gap:8px;background:transparent;border:1px solid transparent;border-radius:3px;padding:6px 10px;color:var(--mute);font-size:13px}
+#steps button i{font-style:normal;font-family:var(--disp);width:22px;height:22px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;font-size:11px}
+#steps button.done i{background:var(--green);border-color:var(--green);color:#06210f}
+#steps button.now{color:var(--snow);border-color:var(--line);background:var(--panel)}
+#steps button.now i{background:var(--red);border-color:var(--red);color:#fff}
+main{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:28px 16px 110px}
+.step{display:none}
+.step.on{display:block;animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(10,15,31,.94);border-top:1px solid var(--line)}
+.bar-in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar button{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:9px 16px;font-weight:600}
+.bar button:disabled{opacity:.35;cursor:default}
+.bar button:not(:disabled):hover{border-color:var(--gold)}
+.bar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#stepName{color:var(--mute);font-size:14px}
+.gi{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cta{font-family:var(--disp);font-size:20px;letter-spacing:.03em;color:#fff;background:var(--red);border:0;border-radius:3px;padding:16px 34px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.28),0 6px 24px rgba(229,56,79,.28);transition:transform .12s,filter .12s}
+.cta:hover:not(:disabled){filter:brightness(1.1)}
+.cta:active:not(:disabled){transform:translateY(2px)}
+.cta:disabled{opacity:.5;cursor:default}
+.cta.green{background:var(--green);color:#052013;box-shadow:inset 0 -4px 0 rgba(0,0,0,.22),0 6px 24px rgba(53,194,122,.25)}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.h2{font-size:clamp(26px,4vw,40px);line-height:1.1}
+.sub{color:var(--mute);max-width:62ch;margin-top:10px}
+.sec-head{margin-bottom:22px}
+kbd{font-family:var(--body);font-size:12px;font-weight:600;border:1px solid var(--line);border-bottom-width:3px;border-radius:4px;padding:1px 7px;background:var(--panel);color:var(--snow)}
+#toast{position:fixed;left:50%;bottom:78px;transform:translate(-50%,16px);z-index:40;background:#0d1226;border:1px solid var(--line);border-left:4px solid var(--gold);padding:10px 16px;border-radius:3px;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;font-size:14px}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.no{border-left-color:var(--red)}
+#toast.ok{border-left-color:var(--green)}
+@media (max-width:860px){#steps button span{display:none}#steps button{padding:6px}.brand{display:none}#steps{margin:0 auto}}
+</style>
+
+<header class="top"><div class="top-in">
+  <div class="brand"><b>ZS</b> Рождественский кошмар</div>
+  <ol id="steps" aria-label="Шаги"></ol>
+</div></header>
+
+<main>
+
+<!-- 1. СТАРТ -->
+<style>
+.hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:4px;background:linear-gradient(180deg,#0b1430 0%,#16224a 62%,#1d2d5e 100%);padding:clamp(28px,6vw,64px) clamp(18px,5vw,56px) 0}
+.hero-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero-body{position:relative;max-width:620px;padding-bottom:clamp(120px,22vw,210px)}
+.hero h1{font-size:clamp(34px,7vw,72px);line-height:1;margin:12px 0 16px}
+.hero h1 em{font-style:normal;color:var(--red)}
+.lead{font-size:18px;color:#c9d6f5;max-width:52ch}
+.hero .cta{margin-top:26px}
+.cd{margin-top:22px;min-height:70px}
+.cd .big{font-family:var(--disp);font-size:56px;line-height:1;color:var(--gold)}
+.cd p{color:#c9d6f5}
+.phases{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.phases li{padding:16px 18px;border-left:1px solid var(--line);position:relative}
+.phases li:first-child{border-left:0}
+.phases b{display:block;font-family:var(--disp);font-weight:400;font-size:17px;margin-bottom:2px}
+.phases span{color:var(--mute);font-size:14px}
+.phases .t{font-family:var(--disp);color:var(--gold);font-size:13px;margin-bottom:6px;display:block}
+.facts{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.facts li{padding:6px 0 0;border-top:3px solid var(--red)}
+.facts b{font-family:var(--disp);font-weight:400;font-size:30px;display:block;line-height:1.1}
+.facts span{color:var(--mute);font-size:14px}
+@media (max-width:760px){.phases,.facts{grid-template-columns:1fr 1fr}.phases li:nth-child(3){border-left:0}.phases li:nth-child(n+3){border-top:1px solid var(--line)}}
+</style>
+<section class="step on" id="s-start">
+  <div class="hero">
+    <svg class="hero-art" viewBox="0 0 1000 420" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <circle cx="840" cy="86" r="38" fill="#eaf2ff" opacity=".92"/><circle cx="826" cy="76" r="38" fill="#12204a"/>
+      <path d="M0 360 Q250 310 520 350 T1000 330 V420 H0Z" fill="#e9f1ff"/>
+      <path d="M0 395 Q300 360 600 390 T1000 380 V420 H0Z" fill="#cfdcf5"/>
+      <g fill="#0c1a36"><path d="M610 350l24-80 24 80zM636 350l30-100 30 100zM690 352l20-64 20 64z"/><path d="M110 372l20-70 20 70zM140 372l26-86 26 86z"/></g>
+      <g transform="translate(780 255)"><polygon points="-20,40 70,40 70,100 -20,100" fill="#2b1d33"/><polygon points="-34,42 25,0 84,42" fill="#7b2a3a"/><polygon points="-34,42 25,0 84,42 78,42 25,8 -28,42" fill="#fff" opacity=".9"/><rect x="8" y="58" width="16" height="16" fill="#f2b84a"/><rect x="40" y="58" width="16" height="16" fill="#f2b84a"/><rect x="26" y="76" width="14" height="24" fill="#4a2f1f"/></g>
+      <g fill="#04080f" opacity=".92"><g transform="translate(560 352)"><circle cy="-34" r="7"/><rect x="-6" y="-27" width="12" height="20" rx="2"/><path d="M-7-38l7-12 7 12z" fill="#e5384f"/></g><g transform="translate(600 354)"><circle cy="-34" r="7"/><rect x="-6" y="-27" width="12" height="20" rx="2"/></g><g transform="translate(655 352) scale(1.15)"><circle cy="-34" r="7"/><rect x="-6" y="-27" width="12" height="20" rx="2"/><path d="M-7-38l7-12 7 12z" fill="#e5384f"/></g></g>
+    </svg>
+    <div class="hero-body">
+      <p class="kicker">Режим для Rust</p>
+      <h1>Рождественский <em>кошмар</em></h1>
+      <p class="lead">Один игрок строит дом и держит оборону. Остальные становятся новогодними злодеями и штурмуют его. Потом роли меняются, пока каждый не побудет в защите.</p>
+      <button class="cta" id="startBtn" type="button">Начать игру</button>
+      <div class="cd" id="cd" aria-live="polite"></div>
+    </div>
+  </div>
+  <ol class="phases">
+    <li><span class="t">6 пар, по 20 с</span><b>Выбор предметов</b><span>Из пар выбираете снаряжение для защиты</span></li>
+    <li><span class="t">4:00</span><b>Стройка</b><span>Дом на своём участке из дерева и камня</span></li>
+    <li><span class="t">3:30</span><b>Оборона</b><span>Нападающие идут на штурм</span></li>
+    <li><span class="t">Следующий круг</span><b>Смена ролей</b><span>Живым становится следующий участок</span></li>
+  </ol>
+  <ul class="facts">
+    <li><b>20</b><span>участков на карте</span></li>
+    <li><b>от 3</b><span>игроков для старта</span></li>
+    <li><b>1</b><span>Живой, остальные нападают</span></li>
+    <li><b>1 раз</b><span>каждый бывает Живым</span></li>
+  </ul>
+</section>
+
+<!-- 2. ПРЕДМЕТЫ -->
+<style>
+.choice{border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:20px}
+.ch-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.ch-head h3{font-size:20px}
+.tb{flex:1;min-width:140px;height:8px;background:#0b1126;border-radius:2px;overflow:hidden}
+.tb i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left}
+.tn{font-family:var(--disp);font-size:18px;min-width:44px;text-align:right}
+.opts{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch}
+.vs{align-self:center;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.12em}
+.opt{display:flex;flex-direction:column;align-items:flex-start;gap:12px;text-align:left;background:#0d1530;border:2px solid var(--line);border-radius:3px;padding:20px;min-height:150px;transition:.15s}
+.opt:hover:not(:disabled){border-color:var(--gold);transform:translateY(-2px)}
+.opt .gi{width:44px;height:44px;color:var(--ice)}
+.ot{font-size:18px;font-weight:600;line-height:1.25}
+.tag{font-size:12px;font-weight:600;color:#1b1303;background:var(--gold);padding:2px 8px;border-radius:2px}
+.opt.won{border-color:var(--green);background:#0f2a22}
+.opt.lost{opacity:.3}
+.note{color:var(--mute);font-size:14px;margin-top:12px}
+.hotbar{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:18px}
+.slot{aspect-ratio:1/1;max-height:92px;border:2px solid var(--line);background:#0b1126;border-radius:3px;display:grid;place-items:center;position:relative;color:var(--ice)}
+.slot i{position:absolute;left:6px;top:3px;font-style:normal;font-size:12px;color:var(--mute);font-family:var(--disp)}
+.slot .gi{width:34px;height:34px}
+.slot.on{border-color:var(--gold);background:#1a2243}
+.done-box{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:16px;padding:14px 16px;border-left:4px solid var(--green);background:#0f2a22}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:3px;padding:8px 14px;font-weight:600}
+.ghost:hover{border-color:var(--gold)}
+.pool{margin-top:30px}
+.pool h3{font-size:22px;margin-bottom:6px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.pr{display:grid;grid-template-columns:26px 1fr 1fr;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--line);background:var(--deep);border-radius:2px;font-size:14px}
+.pr.seen{border-left-color:var(--gold);background:#17203f}
+.pr .n{font-family:var(--disp);color:var(--mute);font-size:13px}
+.pc{display:flex;align-items:center;gap:8px;line-height:1.25}
+.pc .gi{width:20px;height:20px;color:var(--mute)}
+.pc.pick{color:var(--green);font-weight:600}
+.pc.pick .gi{color:var(--green)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;color:var(--mute);font-size:13px;margin-top:10px}
+.kit{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.kit div{border:1px solid var(--line);background:var(--deep);padding:14px 16px;border-radius:3px}
+.kit b{font-family:var(--disp);font-weight:400;display:block;margin-bottom:6px}
+.kit span{color:var(--mute);font-size:14px}
+@media (max-width:760px){.opts{grid-template-columns:1fr}.vs{text-align:center}.pgrid,.kit{grid-template-columns:1fr}.pr{grid-template-columns:22px 1fr}.pr .pc:nth-child(3){grid-column:2}}
+</style>
+<section class="step" id="s-items">
+  <div class="sec-head"><p class="kicker">Шаг 2</p><h2 class="h2">Выберите предметы</h2>
+  <p class="sub">Игра показывает шесть пар из пятнадцати. В каждой паре берётся только один вариант. Не успели за 20 секунд, выбор делается случайно.</p></div>
+  <div class="choice" id="choice"></div>
+  <div class="pool">
+    <h3>Что может выпасть</h3>
+    <p class="sub">Все пятнадцать пар. Жёлтая полоса означает, что пара выпала вам в этой партии.</p>
+    <div class="pgrid" id="pool"></div>
+    <div class="legend"><span><span class="tag">в начале обороны</span> предмет выдаётся только когда начнётся штурм</span><span>Остальное выдаётся на стройке</span></div>
+  </div>
+  <div class="kit">
+    <div><b>Строитель получает всегда</b><span>Самодельный топор, дерево и камень, шкаф, киянка, план строительства, верстак. Количество материалов растёт с числом игроков.</span></div>
+    <div><b>Защитник получает для боя</b><span>Бита, арбалет и 16 стрел, помповый дробовик, холодильник и шкафчик, деревянная броня и каска.</span></div>
+  </div>
+</section>
+
+<!-- 3. СТРОЙКА -->
+<style>
+.hud{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:14px}
+.res{display:flex;align-items:center;gap:10px;background:rgba(10,15,31,.8);border:1px solid var(--line);border-radius:3px;padding:8px 14px;width:max-content}
+.res .gi{width:30px;height:30px;color:var(--wood)}
+.res.st .gi{color:var(--stone)}
+.res b{font-family:var(--disp);font-weight:400;font-size:24px;min-width:3ch}
+.res span{color:var(--mute);font-size:13px}
+.res.st{justify-self:end}
+.clock{text-align:center;border:1px solid var(--line);background:var(--panel);padding:6px 28px;border-radius:3px}
+.clock small{display:block;font-size:11px;letter-spacing:.2em;color:var(--mute);font-weight:600}
+.clock b{font-family:var(--disp);font-weight:400;font-size:38px;line-height:1.1;font-variant-numeric:tabular-nums}
+.clock.zero b{color:var(--red)}
+.scene{border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#0b1430;position:relative}
+.scene svg{display:block;width:100%;height:auto}
+.part{opacity:0;transform:translateY(-18px);transition:opacity .35s,transform .35s}
+.part.on{opacity:1;transform:none}
+.wd{fill:var(--wood);stroke:#5d3d1b;stroke-width:1.5}
+.wl{fill:#b78549;stroke:#5d3d1b;stroke-width:1.5;transition:fill .4s}
+.stone .wl,.wl.st{fill:#848c9b;stroke:#4b5160}
+.ctrl{display:grid;gap:14px;justify-items:center;margin-top:20px;text-align:center}
+.ctrl .big{min-width:min(100%,360px);font-size:24px;padding:20px 30px}
+#bNext b{color:var(--snow)}
+#bNext span{color:var(--mute)}
+#farmHint{color:var(--green);max-width:46ch;font-weight:500}
+.pips{display:flex;gap:6px}
+.pips i{width:22px;height:8px;background:#0b1126;border:1px solid var(--line);border-radius:1px}
+.pips i.b{background:var(--red);border-color:var(--red)}
+.pips i.f{background:var(--green);border-color:var(--green)}
+.upg{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.upg .ghost:disabled{opacity:.4;cursor:default}
+.rule{color:var(--mute);font-size:14px;max-width:62ch}
+.veil{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,9,20,.82);text-align:center;padding:20px;animation:in .3s}
+.veil h3{font-size:clamp(24px,5vw,38px);margin-bottom:8px}
+.veil p{color:#c9d6f5}
+.shake{animation:sh .4s}
+@keyframes sh{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.chop{animation:ch .35s}
+@keyframes ch{30%{transform:rotate(-6deg) scale(.96)}60%{transform:rotate(4deg)}}
+.treebox{display:grid;place-items:center;color:var(--green)}
+.treebox .gi{width:64px;height:64px;stroke-width:1.4}
+@media (max-width:640px){.hud{grid-template-columns:1fr 1fr}.clock{grid-column:1/-1;order:-1}.res b{font-size:20px}}
+</style>
+<section class="step" id="s-build">
+  <div class="sec-head"><p class="kicker">Шаг 3</p><h2 class="h2">Построй дом</h2>
+  <p class="sub">Двенадцать нажатий: девять на постройку и три на добычу дерева. Таймер идёт вниз только когда вы нажимаете, и приходит к нулю ровно на последнем действии.</p></div>
+  <div class="hud">
+    <div class="res"><svg class="gi"><use href="#g-log"/></svg><b id="wood">900</b><span>дерево</span></div>
+    <div class="clock" id="clockBox"><small>СТРОЙКА</small><b id="clock">4:00</b></div>
+    <div class="res st"><svg class="gi"><use href="#g-ore"/></svg><b id="stone">300</b><span>камень</span></div>
+  </div>
+  <div class="scene" id="bScene"><div id="bSvg"></div><div class="veil" id="bVeil" hidden></div></div>
+  <div class="ctrl">
+    <p id="bNext"></p>
+    <button class="cta big" id="buildBtn" type="button">Построй дом</button>
+    <button class="cta big green" id="farmBtn" type="button" hidden>Фармить дерево</button>
+    <div class="treebox" id="treeBox" hidden><svg class="gi"><use href="#g-tree"/></svg></div>
+    <p id="farmHint" hidden>Внутри игры вы можете фармить дерево. Используйте это.</p>
+    <div class="pips" id="pips" aria-label="Прогресс"></div>
+    <div class="upg">
+      <button class="ghost" id="upF" type="button">Улучшить фундамент в камень</button>
+      <button class="ghost" id="upW" type="button">Улучшить стены в камень</button>
+    </div>
+    <p class="rule">Во время стройки стены можно улучшить до камня, фундаменты остаются деревянными. Во время обороны камень недоступен совсем. Улучшения не тратят время таймера.</p>
+  </div>
+</section>
+
+<!-- 4. ОБОРОНА -->
+<style>
+.rhud{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;border:1px solid var(--line);background:var(--panel);padding:10px 16px;border-radius:3px;margin-bottom:12px}
+.rhud b{font-family:var(--disp);font-weight:400;font-size:15px;letter-spacing:.04em}
+.rhud .tm{font-family:var(--disp);font-size:30px;font-variant-numeric:tabular-nums}
+.rhud small{color:var(--mute)}
+.dscene.ok{box-shadow:0 0 0 2px var(--green)}
+.dscene.no{box-shadow:0 0 0 2px var(--red);animation:sh .4s}
+.zw{animation:zw 7s linear infinite}
+@keyframes zw{0%{transform:translateX(70px);opacity:0}8%{opacity:1}55%{transform:translateX(0)}62%{transform:translateX(-5px)}70%{transform:translateX(0)}78%{transform:translateX(-5px)}86%{transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:0}}
+.bolt{animation:bolt 7s linear infinite;opacity:0}
+@keyframes bolt{0%,40%{transform:translateX(0);opacity:0}42%{opacity:1}56%{transform:translateX(120px);opacity:1}58%,100%{opacity:0}}
+.hitw{animation:hitw 7s linear infinite}
+@keyframes hitw{0%,55%{filter:none}62%,78%{filter:brightness(1.6)}70%,86%,100%{filter:none}}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.col{border:1px solid var(--line);background:var(--deep);border-radius:4px;padding:16px}
+.col.yes{border-top:4px solid var(--green)}
+.col.nope{border-top:4px solid var(--red)}
+.col h3{font-size:22px;margin-bottom:4px}
+.col .hint{color:var(--mute);font-size:13px;margin-bottom:10px}
+.col ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.col button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:#0d1530;border:1px solid var(--line);border-radius:3px;padding:10px 12px;font-size:15px}
+.col button:hover{border-color:var(--gold)}
+.col button svg{width:18px;height:18px;flex:none;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.yes button svg{stroke:var(--green)}
+.nope button svg{stroke:var(--red)}
+.chat{margin-top:16px;border:1px solid var(--line);background:#070b18;border-radius:3px;padding:12px 14px;min-height:132px;font-size:14px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.chat .t{color:var(--mute);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:auto}
+.chat .ln b{color:var(--gold);font-weight:600}
+.chat .ln.ok{color:#8be3b4}
+.chat .ln.no{color:#ff8b9a}
+.also{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.also div{border-left:3px solid var(--gold);padding:2px 0 2px 12px}
+.also b{display:block;font-family:var(--disp);font-weight:400;font-size:20px}
+.also span{color:var(--mute);font-size:14px}
+@media (max-width:760px){.dgrid,.also{grid-template-columns:1fr}}
+</style>
+<section class="step" id="s-defense">
+  <div class="sec-head"><p class="kicker">Шаг 4</p><h2 class="h2">Защита от зомби</h2>
+  <p class="sub">Живой остаётся в доме и отбивается. Нажимайте на действия ниже, чтобы увидеть, что игра разрешит, а что остановит.</p></div>
+  <div class="rhud">
+    <b>РАУНД 3 ИЗ 8</b><b>ЕЩЁ НА ДЕФ: 5</b>
+    <span><small>таймер ускорен в 5 раз &nbsp;</small><span class="tm" id="dTime">3:30</span></span>
+  </div>
+  <div class="scene dscene" id="dScene"></div>
+  <div class="dgrid">
+    <div class="col yes"><h3>Можно</h3><p class="hint">Нажмите, чтобы попробовать</p><ul id="yes"></ul></div>
+    <div class="col nope"><h3>Нельзя</h3><p class="hint">Нажмите, чтобы попробовать</p><ul id="nope"></ul></div>
+  </div>
+  <div class="chat" id="chat"><span class="t">Чат игры</span></div>
+  <div class="also">
+    <div><b>Кровотечения нет</b><span>Живой не умрёт от потери крови.</span></div>
+    <div><b>Больше 8 дверей</b><span>Двери слабеют: взрывы наносят ещё в 1,5 раза, ближний бой в 4 раза больше.</span></div>
+    <div><b>Раунд кончается</b><span>Когда время вышло или Живой погиб. Следующий участок получает свою очередь.</span></div>
+  </div>
+</section>
+
+<!-- 5. АТАКА -->
+<style>
+.cls{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cc{border:1px solid var(--line);background:var(--deep);border-radius:4px;display:flex;flex-direction:column;overflow:hidden}
+.cc-top{display:flex;gap:12px;align-items:flex-end;padding:14px 14px 0;background:linear-gradient(180deg,#121b3a,#0f1730)}
+.cc-top svg{width:62px;height:92px;flex:none}
+.cc-top h3{font-size:22px;padding-bottom:12px}
+.cc-top small{display:block;color:var(--mute);font-family:var(--body);font-size:12px}
+.cc-b{padding:14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.cc-b .ab{font-weight:600}
+.cc-b p{color:var(--mute);font-size:14px}
+.cc-b .wp{font-size:13px;border-top:1px solid var(--line);padding-top:8px}
+.demo{height:78px;border:1px dashed var(--line);border-radius:3px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;font-size:13px;color:var(--mute);text-align:center;overflow:hidden}
+.chip{border:1px solid var(--line);background:#0d1530;padding:3px 7px;border-radius:2px;font-size:12px;white-space:nowrap;transition:.2s}
+.chip.hot{border-color:var(--gold);background:#2a2208;color:var(--gold)}
+.def{width:26px;height:44px;position:relative}
+.def i{position:absolute;left:5px;top:0;width:16px;height:16px;border-radius:50%;background:#c8d4f0}
+.def u{position:absolute;left:3px;top:17px;width:20px;height:20px;border-radius:2px;background:#4e6bb5;text-decoration:none}
+.def s{position:absolute;left:-2px;bottom:-4px;width:30px;height:7px;border-radius:50%;background:var(--ice);opacity:0;transition:.15s}
+.def.fin s{opacity:1}
+.def.mk::after{content:"";position:absolute;inset:-6px;border:2px solid var(--red);border-radius:50%;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.15);opacity:.5}}
+.hp{width:100%;display:grid;gap:5px}
+.hp div{height:8px;background:#0b1126;border-radius:1px;overflow:hidden}
+.hp i{display:block;height:100%;background:var(--green);transition:width .7s}
+.act{display:flex;gap:10px;align-items:center}
+.act button{flex:1}
+.act small{color:var(--mute);font-size:12px}
+.cd-bar{height:4px;background:#0b1126;border-radius:1px;overflow:hidden}
+.cd-bar i{display:block;height:100%;width:100%;background:var(--ice);transform-origin:left;transform:scaleX(0)}
+.tl{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;counter-reset:t}
+.tl li{position:relative;padding:14px 16px 0 0;border-top:3px solid var(--line);counter-increment:t}
+.tl li::before{content:counter(t);position:absolute;top:-14px;left:0;width:26px;height:26px;border-radius:50%;background:var(--red);font-family:var(--disp);display:grid;place-items:center;font-size:13px}
+.tl b{display:block;font-family:var(--disp);font-weight:400;font-size:17px;margin:12px 0 2px}
+.tl span{color:var(--mute);font-size:14px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+.rules div{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:14px 16px}
+.rules b{display:block;margin-bottom:4px}
+.rules span{color:var(--mute);font-size:14px}
+@media (max-width:1000px){.cls{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.cls,.tl,.rules{grid-template-columns:1fr}.tl li{padding-bottom:10px}}
+</style>
+<section class="step" id="s-attack">
+  <div class="sec-head"><p class="kicker">Шаг 5</p><h2 class="h2">Атака за злодеев</h2>
+  <p class="sub">Нападающие получают новогодний класс. Способность включается так: присесть и нажать <kbd>E</kbd>. Перезарядка в игре 60 секунд, здесь для показа она сокращена до 8.</p></div>
+  <div class="cls" id="cls"></div>
+  <ol class="tl">
+    <li><b>Выбор класса</b><span>Шесть секунд на выбор. Не выбрали, класс назначится случайно.</span></li>
+    <li><b>Выход на участок</b><span>Живой в это время прячется. Нападающие выходят одновременно.</span></li>
+    <li><b>Бой на жизни</b><span>Есть несколько жизней, после смерти возрождение через пару секунд.</span></li>
+    <li><b>Ярость последнего</b><span>На последней жизни идёт регенерация, способность перезаряжается вдвое быстрее.</span></li>
+  </ol>
+  <div class="rules">
+    <div><b>Пряник только один</b><span>Он выдаётся одному нападающему в раунде. Остальные классы раздаются поровну случайно.</span></div>
+    <div><b>Своя команда</b><span>Все нападающие объединяются в одну команду Rust, поэтому не бьют друг друга.</span></div>
+    <div><b>Участок не покинуть</b><span>Выход за стены участка Живого возвращает вас на точку появления.</span></div>
+    <div><b>Костюм не снять</b><span>Наряд класса нельзя снять, сладкая палка не ломается.</span></div>
+    <div><b>Снежки жалят слабо</b><span>Снежки и снежкомёт наносят защитникам небольшой урон.</span></div>
+    <div><b>Тяжёлая броня</b><span>Среди выборов есть 500 здоровья вместо обычных ста.</span></div>
+  </div>
+</section>
+
+<!-- 6. СЕРВЕР -->
+<style>
+.srv{display:grid;grid-template-columns:1.05fr .95fr;gap:20px}
+.panel{border:1px solid var(--line);background:var(--deep);border-radius:4px;padding:18px}
+.panel h3{font-size:20px;margin-bottom:12px}
+.sl{display:flex;align-items:center;gap:14px}
+.sl input{flex:1;accent-color:var(--red);height:28px}
+.sl b{font-family:var(--disp);font-weight:400;font-size:34px;min-width:2.2ch;text-align:right}
+.seg{display:flex;gap:6px;margin:14px 0}
+.seg button{flex:1;padding:10px;border:1px solid var(--line);background:#0d1530;border-radius:3px;font-weight:600}
+.seg button.on{background:var(--red);border-color:var(--red);color:#fff}
+.seg button:disabled{opacity:.35;cursor:default}
+.msg{min-height:22px;color:var(--gold);font-size:14px}
+.out{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.out div{background:#0d1530;border:1px solid var(--line);border-radius:3px;padding:10px 12px}
+.out span{display:block;color:var(--mute);font-size:12px}
+.out b{font-family:var(--disp);font-weight:400;font-size:22px;font-variant-numeric:tabular-nums}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{border:1px solid var(--line);background:#0d1530;border-radius:3px;padding:12px 14px}
+.mode b{font-family:var(--disp);font-weight:400;font-size:18px;display:block}
+.mode span{color:var(--mute);font-size:13px;display:block}
+.mode em{font-style:normal;color:var(--gold);font-size:13px}
+.map svg{width:100%;height:auto;display:block;background:#0b1430;border:1px solid var(--line);border-radius:3px}
+.map .pl{fill:#16224a;stroke:#3a4a85;stroke-width:1.5;cursor:pointer;transition:.2s}
+.map .pl:hover,.map .pl.hi{fill:#7b2a3a;stroke:var(--gold)}
+.map text{fill:var(--snow);font-family:var(--disp);font-size:20px;text-anchor:middle;pointer-events:none}
+.map .lb{fill:#1b3a2f;stroke:var(--green);stroke-width:1.5}
+.maptxt{min-height:44px;margin-top:8px;color:var(--mute);font-size:14px}
+.cmds{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
+.cmds div{display:flex;gap:10px;align-items:baseline;font-size:14px}
+.cmds code{font-family:ui-monospace,Consolas,monospace;background:#0b1126;border:1px solid var(--line);padding:1px 7px;border-radius:2px;color:var(--gold);white-space:nowrap}
+.end{margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:3px solid var(--red);padding-top:14px}
+@media (max-width:900px){.srv{grid-template-columns:1fr}.out{grid-template-columns:1fr 1fr}.cmds{grid-template-columns:1fr}}
+</style>
+<section class="step" id="s-server">
+  <div class="sec-head"><p class="kicker">Шаг 6</p><h2 class="h2">Ваш сервер</h2>
+  <p class="sub">Сдвигайте число игроков и смотрите, как режим подстраивается: материалы, жизни нападающих, патроны и очередь участков.</p></div>
+  <div class="srv">
+    <div class="panel">
+      <h3>Расчёт под онлайн</h3>
+      <div class="sl"><label for="pl" class="sr" style="position:absolute;left:-9999px">Игроков</label><input id="pl" type="range" min="3" max="50" value="12"><b id="plv">12</b></div>
+      <div class="seg" role="group" aria-label="Состав защиты">
+        <button type="button" data-s="1">Соло</button><button type="button" data-s="2">Дуо</button><button type="button" data-s="3">Трио</button>
+      </div>
+      <p class="msg" id="msg"></p>
+      <div class="out" id="out"></div>
+      <h3 style="margin-top:22px">Режимы</h3>
+      <div class="modes">
+        <div class="mode"><b>Классика</b><span>Стройка 4:00</span><span>Оборона 3:30</span></div>
+        <div class="mode"><b>Пуля</b><span>Стройка 2:00</span><span>Оборона 3:05</span><em>Дерево бесконечное</em></div>
+        <div class="mode"><b>Блиц</b><span>Стройка 3:30</span><span>Оборона 3:30</span></div>
+        <div class="mode"><b>Рапид</b><span>Стройка 5:00</span><span>Оборона 4:30</span></div>
+      </div>
+    </div>
+    <div class="panel map">
+      <h3>Карта: 20 участков</h3>
+      <svg id="map" viewBox="-292 -112 590 224" role="img" aria-label="Схема участков"></svg>
+      <p class="maptxt" id="mapTxt">Наведите на участок. Живыми становятся по порядку номеров.</p>
+      <button class="ghost" id="order" type="button">Показать порядок</button>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:20px">
+    <h3>Команды игрока</h3>
+    <div class="cmds">
+      <div><code>/s</code><span>выключить или включить снежки в лобби для себя, выбор запоминается</span></div>
+      <div><code>/snowoff</code><span>то же самое</span></div>
+      <div><code>/sf</code><span>то же самое</span></div>
+    </div>
+  </div>
+  <div class="end"><p>Если игроков больше участков, сервер предложит голосование: дуо или трио.</p><button class="ghost" id="again" type="button">Пройти сначала</button></div>
+</section>
+</main>
+
+<footer class="bar"><div class="bar-in">
+  <button id="prev" type="button"><svg><use href="#g-chevl"/></svg>Назад</button>
+  <span id="stepName"></span>
+  <button id="next" type="button">Дальше<svg><use href="#g-chev"/></svg></button>
+</div></footer>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+var STEPS=['start','items','build','defense','attack','server'];
+var LABELS=['Старт','Предметы','Стройка','Оборона','Атака','Сервер'];
+function ico(g,c){return '<svg class="'+(c||'gi')+'" aria-hidden="true"><use href="#g-'+g+'"/></svg>'}
+function fmt(s){var t=Math.max(0,Math.round(s));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function tween(from,to,ms,cb,done){if(REDUCED){cb(to);if(done)done();return}var t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/ms);cb(from+(to-from)*k);if(k<1)requestAnimationFrame(f);else if(done)done()})(t0)}
+var toastT;
+function toast(msg,kind){var t=$('#toast');t.textContent=msg;t.className='show '+(kind||'');clearTimeout(toastT);toastT=setTimeout(function(){t.className=''},2600)}
+
+/* снег */
+(function(){
+  var cv=$('#snow'),cx=cv.getContext('2d'),W,H,fl=[];
+  function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;fl=[];var n=Math.round(W*H/15000);for(var i=0;i<n;i++)fl.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.7+.5,v:Math.random()*.55+.2,d:Math.random()*6})}
+  function draw(t){cx.clearRect(0,0,W,H);cx.fillStyle='rgba(234,242,255,.75)';for(var i=0;i<fl.length;i++){var f=fl[i];if(!REDUCED){f.y+=f.v;f.x+=Math.sin(t/1500+f.d)*.3;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}}cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill()}if(!REDUCED)requestAnimationFrame(draw)}
+  size();addEventListener('resize',size);requestAnimationFrame(draw);
+})();
+
+/* навигация */
+var cur=0;
+var hooks={};
+function buildNav(){
+  var ol=$('#steps');
+  LABELS.forEach(function(l,i){var li=document.createElement('li');li.innerHTML='<button type="button" data-i="'+i+'"><i>'+(i+1)+'</i><span>'+l+'</span></button>';ol.appendChild(li)});
+  ol.addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(+b.dataset.i)});
+}
+function go(i,fromHash){
+  i=Math.max(0,Math.min(5,i));cur=i;
+  $$('.step').forEach(function(s,k){s.classList.toggle('on',k===i)});
+  $$('#steps button').forEach(function(b,k){b.classList.toggle('now',k===i);b.classList.toggle('done',k<i);b.setAttribute('aria-current',k===i?'step':'false')});
+  $('#prev').disabled=i===0;$('#next').disabled=i===5;
+  $('#stepName').textContent=(i+1)+' из 6, '+LABELS[i];
+  window.scrollTo(0,0);
+  if(!fromHash){try{history.replaceState(null,'','#'+STEPS[i])}catch(e){try{location.hash=STEPS[i]}catch(e2){}}}
+  Object.keys(hooks).forEach(function(k){if(hooks[k])hooks[k](i)});
+}
+$('#prev').onclick=function(){go(cur-1)};
+$('#next').onclick=function(){go(cur+1)};
+addEventListener('keydown',function(e){if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+addEventListener('hashchange',function(){var k=STEPS.indexOf(location.hash.slice(1));if(k>=0&&k!==cur)go(k,true)});
+
+/* ---------- 1. старт ---------- */
+(function(){
+  var btn=$('#startBtn'),cd=$('#cd'),busy=false;
+  cd.innerHTML='<p>В лобби 12 игроков. Нажмите, чтобы запустить раунд.</p>';
+  btn.onclick=function(){
+    if(busy)return;busy=true;btn.disabled=true;
+    var n=3;
+    (function tick(){
+      if(n>0){cd.innerHTML='<div class="big">'+n+'</div><p>Игра начинается</p>';n--;setTimeout(tick,REDUCED?250:800)}
+      else{cd.innerHTML='<p><b>Вы строите на участке №7.</b> Сейчас выберете предметы.</p>';setTimeout(function(){busy=false;btn.disabled=false;cd.innerHTML='<p>В лобби 12 игроков. Нажмите, чтобы запустить раунд.</p>';go(1)},REDUCED?300:1100)}
+    })();
+  };
+})();
+
+/* ---------- 2. предметы ---------- */
+var Items=(function(){
+  var P=[
+   [{t:'2 деревянные двери',g:'door'},{t:'1 железная дверь',g:'door'}],
+   [{t:'2 деревянные колючие баррикады',g:'barricade'},{t:'1 железная колючая баррикада',g:'barricade'}],
+   [{t:'3 мины',g:'mine'},{t:'1 ловушка с дробовиком',g:'trap'}],
+   [{t:'Граната F1',g:'grenade',d:1},{t:'Огнемётная турель, 10 топлива',g:'flame'}],
+   [{t:'Металлический лестничный люк',g:'ladder'},{t:'2 деревянные двери',g:'door'}],
+   [{t:'Автотурель, арбалет и 10 стрел',g:'turret'},{t:'2 ловушки с дробовиком',g:'trap'}],
+   [{t:'Тесла-катушка без проводов',g:'bolt'},{t:'3 высокие деревянные стены',g:'wall'}],
+   [{t:'2 медвежьих капкана',g:'trap'},{t:'3 пола с шипами',g:'spike'}],
+   [{t:'+1500 дерева',g:'log'},{t:'+250 металлических фрагментов',g:'ore'}],
+   [{t:'1 бетонная баррикада',g:'wall'},{t:'3 баррикады из мешков с песком',g:'sandbag'}],
+   [{t:'Огнемёт и 40 топлива',g:'flame',d:1},{t:'Гвоздомёт и 40 гвоздей',g:'gun',d:1}],
+   [{t:'2 коктейля Молотова',g:'grenade',d:1},{t:'3 бобовые гранаты',g:'grenade',d:1}],
+   [{t:'Револьвер и 12 патронов',g:'gun',d:1},{t:'Охотничий лук и 8 огненных стрел',g:'bow',d:1}],
+   [{t:'3 шприца',g:'medic'},{t:'Большая аптечка и 4 бинта',g:'medic'}],
+   [{t:'Баллиста и 16 болтов',g:'bow'},{t:'Железная двойная дверь',g:'door'}]
+  ];
+  var deck,idx,picks,left,iv,activeNow=false,locked=false;
+  var TOT=20;
+  function tagH(o){return o.d?'<span class="tag">в начале обороны</span>':''}
+  function render(){
+    var c=$('#choice');
+    var h='';
+    if(idx<6){
+      var pr=P[deck[idx]];
+      h+='<div class="ch-head"><h3>ВЫБОР '+(idx+1)+' ИЗ 6</h3><div class="tb"><i id="tbf"></i></div><span class="tn" id="tbn">'+Math.ceil(left)+'</span></div>';
+      h+='<div class="opts">';
+      h+=optH(pr[0],0)+'<span class="vs">или</span>'+optH(pr[1],1);
+      h+='</div><p class="note">Нажмите на карточку. Выбранное сразу попадает в слот.</p>';
+    }else{
+      h+='<div class="ch-head"><h3>СНАРЯЖЕНИЕ ГОТОВО</h3></div>';
+    }
+    h+='<div class="hotbar">';
+    for(var i=0;i<6;i++){var p=picks[i];h+='<div class="slot'+(p?' on':'')+'" title="'+(p?p.t:'Пусто')+'"><i>'+(i+1)+'</i>'+(p?ico(p.g):'')+'</div>'}
+    h+='</div>';
+    if(idx>=6){h+='<div class="done-box"><span>Предметы со значком обороны выдадутся при начале штурма. Остальные уже в инвентаре на стройке.</span><button class="ghost" id="reroll" type="button">Выбрать заново</button></div>'}
+    c.innerHTML=h;
+    $$('.opt',c).forEach(function(b){b.onclick=function(){pick(+b.dataset.s,false)}});
+    var r=$('#reroll');if(r)r.onclick=newDeck;
+    renderPool();
+  }
+  function optH(o,s){return '<button class="opt" type="button" data-s="'+s+'">'+ico(o.g)+'<span class="ot">'+o.t+'</span>'+tagH(o)+'</button>'}
+  function renderPool(){
+    var h='';
+    P.forEach(function(pr,i){
+      var seen=deck.indexOf(i)>=0;var di=deck.indexOf(i);
+      var chosen=di>=0&&di<picks.length?picks[di].side:-1;
+      h+='<div class="pr'+(seen?' seen':'')+'"><span class="n">'+(i+1)+'</span>';
+      for(var s=0;s<2;s++){h+='<span class="pc'+(chosen===s?' pick':'')+'">'+ico(chosen===s?'check':pr[s].g)+'<span>'+pr[s].t+(pr[s].d?' <span class="tag">оборона</span>':'')+'</span></span>'}
+      h+='</div>';
+    });
+    $('#pool').innerHTML=h;
+  }
+  function pick(side,auto){
+    if(locked||idx>=6)return;locked=true;
+    var pr=P[deck[idx]];
+    var opts=$$('.opt');if(opts[side])opts[side].classList.add('won');if(opts[1-side])opts[1-side].classList.add('lost');
+    if(auto)toast('Время вышло, предмет выбран случайно','no');
+    var o=pr[side];picks.push({t:o.t,g:o.g,side:side});
+    setTimeout(function(){idx++;left=TOT;locked=false;render()},REDUCED?60:420);
+  }
+  function newDeck(){deck=shuffle(P.map(function(_,i){return i})).slice(0,6);idx=0;picks=[];left=TOT;locked=false;render()}
+  function tick(){
+    if(!activeNow||idx>=6||locked)return;
+    left-=.1;
+    var f=$('#tbf'),n=$('#tbn');
+    if(left<=0){pick(Math.random()<.5?0:1,true);return}
+    if(f)f.style.transform='scaleX('+(left/TOT)+')';
+    if(n)n.textContent=Math.ceil(left);
+  }
+  newDeck();
+  iv=setInterval(tick,100);
+  return {active:function(a){activeNow=a;if(a&&idx<6){left=TOT}}};
+})();
+
+/* ---------- сцена дома ---------- */
+function houseSVG(opts){
+  var o=opts||{};
+  var s='<svg viewBox="0 0 640 330" role="img" aria-label="Участок с домом">';
+  s+='<defs><linearGradient id="sky'+(o.id||'')+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#091028"/><stop offset="1" stop-color="#1c2b5a"/></linearGradient></defs>';
+  s+='<rect width="640" height="330" fill="url(#sky'+(o.id||'')+')"/>';
+  s+='<g fill="#eaf2ff" opacity=".7">';
+  for(var i=0;i<28;i++){s+='<circle cx="'+((i*97+23)%640)+'" cy="'+((i*53+11)%150+6)+'" r="'+(i%3?0.9:1.4)+'"/>'}
+  s+='</g>';
+  s+='<rect x="0" y="290" width="640" height="40" fill="#e9f1ff"/><rect x="0" y="300" width="640" height="30" fill="#cfdcf5"/>';
+  /* стены участка */
+  [0,600].forEach(function(x){s+='<rect x="'+x+'" y="40" width="40" height="250" fill="#2a3350"/><rect x="'+x+'" y="40" width="40" height="8" fill="#3a466f"/>';for(var k=0;k<3;k++){s+='<path d="M'+(x+20)+' '+(90+k*60)+'l7 9-7 9-7-9z" fill="#e5384f"/>'}});
+  var k=o.pre||'p';
+  /* детали дома, номера 1..9 */
+  var parts=[
+   '<rect class="wd" x="190" y="276" width="130" height="14"/>',
+   '<rect class="wd" x="320" y="276" width="130" height="14"/>',
+   '<rect class="wl" x="190" y="196" width="14" height="80"/>',
+   '<rect class="wl" x="436" y="196" width="14" height="80"/>',
+   '<rect x="204" y="196" width="232" height="80" fill="#241b30"/><rect class="wl" x="204" y="196" width="92" height="80"/><rect class="wl" x="344" y="196" width="92" height="80"/><rect class="wl" x="296" y="196" width="48" height="16"/>',
+   '<rect x="300" y="212" width="40" height="64" fill="#6b4524" stroke="#3b2411" stroke-width="2"/><circle cx="333" cy="246" r="2.5" fill="#f2b84a"/>',
+   '<rect class="wd" x="186" y="182" width="268" height="14"/>',
+   '<rect x="204" y="102" width="232" height="80" fill="#2b2038"/><rect class="wl" x="190" y="102" width="14" height="80"/><rect class="wl" x="436" y="102" width="14" height="80"/><rect class="wl" x="204" y="102" width="92" height="80"/><rect class="wl" x="344" y="102" width="92" height="80"/><rect class="wl" x="296" y="102" width="48" height="26"/><rect x="226" y="124" width="44" height="34" fill="#f2b84a" opacity=".85"/><rect x="370" y="124" width="44" height="34" fill="#f2b84a" opacity=".85"/>',
+   '<polygon points="178,102 320,34 462,102" fill="#7a3a2a" stroke="#4a2018" stroke-width="2"/><polygon points="178,102 320,34 462,102 452,102 320,42 188,102" fill="#f1f6ff"/>'
+  ];
+  var ids=o.all?'on':'';
+  parts.forEach(function(p,i){s+='<g class="part '+ids+'" data-k="'+(i+1)+'">'+p+'</g>'});
+  s+=(o.extra||'');
+  s+='</svg>';
+  return s;
+}
+
+/* ---------- 3. стройка ---------- */
+var Build=(function(){
+  var NAMES=['Фундамент слева','Фундамент справа','Стена слева','Стена справа','Передняя стена с проёмом','Дверь','Перекрытие второго этажа','Стены второго этажа','Крыша'];
+  var a,wood,stone,secs,busy,stoneWalls,finished=false;
+  var STEP=20;
+  function reset(){
+    a=0;wood=900;stone=300;secs=240;busy=false;stoneWalls=false;finished=false;
+    $('#bSvg').innerHTML=houseSVG({id:'b'});
+    $('#bScene').classList.remove('stone');
+    $('#bVeil').hidden=true;
+    $('#wood').textContent=wood;$('#stone').textContent=stone;$('#clock').textContent='4:00';$('#clockBox').classList.remove('zero');
+    var p='';for(var i=0;i<12;i++)p+='<i class="'+(i<9?'':'f')+'" data-i="'+i+'" style="opacity:.55"></i>';
+    $('#pips').innerHTML=p;
+    ui();
+  }
+  function ui(){
+    var bb=$('#buildBtn'),fb=$('#farmBtn'),nx=$('#bNext');
+    var building=a<9,farming=a>=9&&a<12;
+    bb.hidden=!building;fb.hidden=!farming;$('#treeBox').hidden=!farming;$('#farmHint').hidden=!farming;
+    if(building)nx.innerHTML='Следующее: <b>'+NAMES[a]+'</b> <span>расход 100 дерева, время 20 с</span>';
+    else if(farming)nx.innerHTML='Дерево закончилось. <b>Фармите:</b> <span>каждое нажатие даёт дерево и забирает 20 с</span>';
+    else nx.innerHTML='<b>Дом готов.</b> <span>Таймер на нуле</span>';
+    $$('#pips i').forEach(function(p,i){p.className=(i<a?(i<9?'b':'f'):(i<9?'':'f'));p.style.opacity=i<a?1:.55});
+    $('#upF').disabled=a<1||finished;
+    $('#upW').disabled=a<4||stoneWalls||finished;
+    $('#upW').textContent=stoneWalls?'Стены уже из камня':'Улучшить стены в камень';
+  }
+  function setWood(to){var f=wood;wood=to;tween(f,to,500,function(v){$('#wood').textContent=Math.round(v)})}
+  function setClock(to){var f=secs;secs=to;tween(f,to,650,function(v){$('#clock').textContent=fmt(v)},function(){if(to===0)$('#clockBox').classList.add('zero')})}
+  function reveal(n){var el=$('#bSvg .part[data-k="'+n+'"]');if(el)el.classList.add('on')}
+  function act(kind){
+    if(busy||finished)return;busy=true;
+    if(kind==='b'){setWood(wood-100);a++;setTimeout(function(){reveal(a)},60)}
+    else{setWood(wood+100);a++;var t=$('#treeBox');t.classList.remove('chop');void t.offsetWidth;t.classList.add('chop');toast('+100 дерева','ok')}
+    setClock(secs-STEP);
+    ui();
+    var wait=REDUCED?50:700;
+    setTimeout(function(){
+      busy=false;
+      if(a>=12){finished=true;ui();over()}
+    },wait);
+  }
+  function over(){
+    var v=$('#bVeil');v.hidden=false;
+    v.innerHTML='<div><h3>Время стройки вышло</h3><p>Дом построен, таймер на нуле. Начинается оборона.</p></div>';
+    setTimeout(function(){v.innerHTML='<div><h3>Дом построен</h3><p>Игрока перенесло на оборону.</p><button class="ghost" id="rebuild" type="button" style="margin-top:14px">Построить заново</button></div>';$('#rebuild').onclick=reset;go(3)},REDUCED?300:2200);
+  }
+  $('#buildBtn').onclick=function(){act('b')};
+  $('#farmBtn').onclick=function(){act('f')};
+  $('#upF').onclick=function(){toast('Фундаменты нельзя улучшать в камень.','no');var f=$('#bSvg .part[data-k="1"]');var g=$('#bSvg .part[data-k="2"]');[f,g].forEach(function(x){if(!x)return;x.classList.remove('shake');void x.getBoundingClientRect();x.classList.add('shake')});$('#bScene').classList.remove('no');}
+  $('#upW').onclick=function(){if(stoneWalls||finished)return;stoneWalls=true;$('#bSvg').classList.add('stone');stone-=200;tween(stone+200,stone,500,function(v){$('#stone').textContent=Math.round(v)});toast('Стены улучшены до камня.','ok');ui()};
+  reset();
+  return {reset:reset};
+})();
+
+/* ---------- 4. оборона ---------- */
+var Defense=(function(){
+  function zomb(x,col,hat,delay){
+    return '<g transform="translate('+x+' 290)"><g class="zw" style="animation-delay:'+delay+'s"><rect x="-5" y="-12" width="4" height="12" fill="#27304f"/><rect x="1" y="-12" width="4" height="12" fill="#27304f"/><rect x="-7" y="-28" width="14" height="17" rx="2" fill="'+col+'"/><path d="M-7-24l-9 7M7-24l9 7" stroke="#cdd8c4" stroke-width="3" stroke-linecap="round"/><circle cy="-35" r="7" fill="#c9d6c1"/>'+hat+'</g></g>';
+  }
+  var extra=
+    zomb(470,'#c92f45','<path d="M-7-38l7-14 7 14z" fill="#e5384f"/><circle cy="-53" r="2.5" fill="#fff"/>',0)+
+    zomb(494,'#ecf3ff','<rect x="-6" y="-46" width="12" height="8" fill="#10151f"/>',1.1)+
+    zomb(518,'#9fd8ee','',2.2)+
+    '<g class="hitw"><rect x="436" y="196" width="14" height="80" fill="none"/></g>'+
+    '<g transform="translate(320 182)"><rect x="-5" y="-12" width="4" height="12" fill="#2f4c9c"/><rect x="1" y="-12" width="4" height="12" fill="#2f4c9c"/><rect x="-7" y="-28" width="14" height="17" rx="2" fill="#3e63c8"/><circle cy="-35" r="7" fill="#f0d2b4"/><path d="M-7-38h14v-3h-14z" fill="#8a5a2b"/><path d="M5-22h16" stroke="#cdd8f5" stroke-width="3" stroke-linecap="round"/><g class="bolt"><path d="M22-22h12" stroke="#f2b84a" stroke-width="2.4" stroke-linecap="round"/></g></g>';
+  var YES=[
+   ['Достроить и укрепить дом на своём участке','ok','Построено на участке №7.'],
+   ['Улучшить постройку до дерева','ok','Улучшено до дерева.'],
+   ['Поставить турель или ловушку из выбранных предметов','ok','Поставлено: автотурель. Союзников она не атакует.'],
+   ['Поставить ловушку с дробовиком в зоне шкафа','ok','Ловушка с дробовиком установлена в зоне шкафа.'],
+   ['Снести свою постройку киянкой','ok','Снесено. Возвращено 100% ресурсов.'],
+   ['Стрелять из дробовика и арбалета, бить битой','ok','Выстрел. Нападающий потерял жизнь.'],
+   ['Лечиться шприцами и аптечками','ok','Здоровье восстановлено.']
+  ];
+  var NO=[
+   ['Улучшать в камень во время обороны','no','Во время обороны улучшать в камень нельзя.'],
+   ['Улучшать фундамент в камень','no','Фундаменты нельзя улучшать в камень.'],
+   ['Строить ближе 5 метров к стене участка','no','Нельзя строить ближе 5 м к стене плота.'],
+   ['Строить на чужом участке','no','Строить можно только на своём плоту.'],
+   ['Ставить ловушку с дробовиком вне зоны шкафа','no','Ловушку с дробовиком можно поставить только после шкафа, в его зоне.'],
+   ['Подбирать или открывать свои турели и ловушки','no','Действие недоступно: турели и ловушки не поднять.'],
+   ['Выйти за стены своего участка','no','Вы возвращены на участок Живого.']
+  ];
+  var lines=[],tm=null,tt=210,iv=null;
+  function list(id,arr,icon){
+    var h='';arr.forEach(function(r,i){h+='<li><button type="button" data-i="'+i+'">'+ico(icon)+'<span>'+r[0]+'</span></button></li>'});
+    var ul=$(id);ul.innerHTML=h;
+    ul.addEventListener('click',function(e){var b=e.target.closest('button');if(b)say(arr[+b.dataset.i])});
+  }
+  function say(r){
+    var sc=$('#dScene');sc.classList.remove('ok','no');void sc.offsetWidth;sc.classList.add(r[1]);
+    setTimeout(function(){sc.classList.remove('ok','no')},700);
+    lines.push('<div class="ln '+r[1]+'"><b>[ZS]</b> '+r[2]+'</div>');if(lines.length>5)lines.shift();
+    $('#chat').innerHTML='<span class="t">Чат игры</span>'+lines.join('');
+  }
+  $('#dScene').innerHTML=houseSVG({id:'d',all:1,extra:extra});
+  $('#dScene svg').classList.add('stone');
+  $('#dScene .part[data-k="1"]');
+  list('#yes',YES,'check');list('#nope',NO,'x');
+  function tick(){tt-=5;if(tt<0)tt=210;$('#dTime').textContent=fmt(tt)}
+  return {active:function(a){clearInterval(iv);if(a){tt=210;$('#dTime').textContent=fmt(tt);iv=setInterval(tick,1000)}}};
+})();
+
+/* ---------- 5. атака ---------- */
+var Attack=(function(){
+  function fig(c){
+    var base='<svg viewBox="0 0 62 92" aria-hidden="true">';
+    if(c===0){base+='<rect x="19" y="64" width="9" height="24" fill="#222c4d"/><rect x="31" y="64" width="9" height="24" fill="#222c4d"/><rect x="14" y="34" width="32" height="34" rx="4" fill="#c92f45"/><rect x="14" y="52" width="32" height="5" fill="#111827"/><circle cx="30" cy="24" r="12" fill="#f0d2b4"/><path d="M19 28q11 24 22 0z" fill="#f3f6ff"/><path d="M16 20q14-28 30 0z" fill="#e5384f"/><rect x="15" y="17" width="32" height="6" rx="3" fill="#f3f6ff"/><circle cx="46" cy="6" r="4" fill="#f3f6ff"/>'}
+    if(c===1){base+='<circle cx="31" cy="72" r="17" fill="#eef4ff"/><circle cx="31" cy="46" r="14" fill="#eef4ff"/><circle cx="31" cy="24" r="12" fill="#f6f9ff"/><circle cx="27" cy="22" r="1.8" fill="#10151f"/><circle cx="35" cy="22" r="1.8" fill="#10151f"/><path d="M31 25l9 3-9 2z" fill="#f08a2a"/><rect x="21" y="8" width="20" height="7" fill="#10151f"/><rect x="25" y="1" width="12" height="8" fill="#10151f"/><circle cx="31" cy="46" r="2" fill="#10151f"/><circle cx="31" cy="54" r="2" fill="#10151f"/>'}
+    if(c===2){base+='<rect x="19" y="64" width="9" height="24" fill="#b9c8e0"/><rect x="31" y="64" width="9" height="24" fill="#b9c8e0"/><rect x="13" y="34" width="34" height="34" rx="5" fill="#e6eefc"/><rect x="13" y="50" width="34" height="4" fill="#9fb3d9"/><circle cx="30" cy="22" r="14" fill="#bfe6ff" opacity=".85" stroke="#e6eefc" stroke-width="3"/><circle cx="30" cy="23" r="8" fill="#f0d2b4"/><rect x="22" y="21" width="16" height="4" fill="#27406e"/>'}
+    if(c===3){base+='<rect x="19" y="64" width="9" height="24" fill="#8b5a2b"/><rect x="31" y="64" width="9" height="24" fill="#8b5a2b"/><rect x="2" y="36" width="14" height="10" rx="5" fill="#a56b32"/><rect x="44" y="36" width="14" height="10" rx="5" fill="#a56b32"/><rect x="14" y="34" width="32" height="34" rx="6" fill="#a56b32"/><path d="M14 46l5-4 5 4 5-4 5 4 5-4 5 4 3-3" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="30" cy="54" r="2.6" fill="#e5384f"/><circle cx="30" cy="62" r="2.6" fill="#35c27a"/><circle cx="30" cy="24" r="13" fill="#a56b32"/><circle cx="25" cy="22" r="1.8" fill="#fff"/><circle cx="35" cy="22" r="1.8" fill="#fff"/><path d="M24 28q6 5 12 0" fill="none" stroke="#fff" stroke-width="2"/>'}
+    return base+'</svg>';
+  }
+  var C=[
+   {n:'Санта',r:'Подарок',d:'Случайный предмет из снаряжения других нападающих падает вам в инвентарь.',w:'Сладкая палка и 2 снежка. Шапка, футболка, борода.'},
+   {n:'Снеговик',r:'Ласты',d:'На 1 секунду надевает ласты всем защитникам, и они едва двигаются.',w:'Сладкая палка и заряженный снежкомёт. Гидрокостюм и шапка снеговика.'},
+   {n:'Учёный',r:'Метка',d:'Отмечает защитника на компасе у всех нападающих.',w:'Сладкая палка и мачете. Белый арктический костюм.'},
+   {n:'Пряник',r:'Угощение',d:'Один на раунд. Союзникам плюс 10 здоровья, себе плюс 30. Один раз.',w:'Сладкая палка и 2 снежка. Костюм пряника.'}
+  ];
+  var gifts=['Бобовая граната','Коктейль Молотова','Деревянная лестница','Бензопила','Сачель','Бита'];
+  var CD=8,ready=[0,0,0,0],used=false,iv=null;
+  function demo(i){
+    if(i===0){var h='';gifts.slice(0,4).forEach(function(g,k){h+='<span class="chip" data-k="'+k+'">'+g+'</span>'});return '<div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center">'+h+'</div>'}
+    if(i===1){return '<div class="def"><i></i><u></u><s></s></div><div class="def"><i></i><u></u><s></s></div><div class="def"><i></i><u></u><s></s></div><span id="fl">защитники</span>'}
+    if(i===2){return '<div class="def"><i></i><u></u></div><div class="def" data-m="1"><i></i><u></u></div><div class="def"><i></i><u></u></div><span id="mk">метки нет</span>'}
+    return '<div class="hp"><div><i style="width:60%"></i></div><div><i style="width:70%"></i></div><div><i style="width:50%"></i></div><div><i style="width:40%"></i></div></div>';
+  }
+  function build(){
+    var h='';
+    C.forEach(function(c,i){
+      h+='<article class="cc" data-i="'+i+'"><div class="cc-top">'+fig(i)+'<h3>'+c.n+'<small>способность: '+c.r+'</small></h3></div><div class="cc-b"><p>'+c.d+'</p><div class="demo" id="demo'+i+'">'+demo(i)+'</div><div class="act"><button class="ghost" type="button" data-a="'+i+'">Применить</button><small>присесть + <kbd>E</kbd></small></div><div class="cd-bar"><i id="cdb'+i+'"></i></div><p class="wp">'+c.w+'</p></div></article>';
+    });
+    $('#cls').innerHTML=h;
+    $('#cls').onclick=function(e){var b=e.target.closest('button[data-a]');if(b)use(+b.dataset.a)};
+  }
+  function use(i){
+    var now=performance.now();
+    if(now<ready[i]){toast('Способность перезаряжается: '+Math.ceil((ready[i]-now)/1000)+' с','no');return}
+    var d=$('#demo'+i);
+    if(i===0){var ch=$$('.chip',d);ch.forEach(function(c){c.classList.remove('hot')});var k=Math.floor(Math.random()*ch.length);ch[k].classList.add('hot');toast('Подарок от Санты: '+ch[k].textContent,'ok')}
+    if(i===1){$$('.def',d).forEach(function(x){x.classList.add('fin')});$('#fl',d).textContent='в ластах 1,0 с';setTimeout(function(){$$('.def',d).forEach(function(x){x.classList.remove('fin')});$('#fl',d).textContent='ласты сняты'},1000)}
+    if(i===2){var dd=$$('.def',d);var k2=Math.floor(Math.random()*dd.length);dd.forEach(function(x){x.classList.remove('mk')});dd[k2].classList.add('mk');$('#mk',d).textContent='метка на компасе'}
+    if(i===3){
+      if(used){toast('Угощение уже раздано в этом раунде.','no');return}
+      used=true;var bars=$$('.hp i',d);var to=[70,80,60,70];bars.forEach(function(b,k){b.style.width=to[k]+'%'});toast('Союзникам +10 ХП, себе +30','ok');
+      var btn=$('button[data-a="3"]');btn.disabled=true;btn.textContent='Использовано';
+      return;
+    }
+    ready[i]=now+CD*1000;
+    var bar=$('#cdb'+i);bar.style.transition='none';bar.style.transform='scaleX(1)';void bar.offsetWidth;bar.style.transition='transform '+CD+'s linear';bar.style.transform='scaleX(0)';
+  }
+  build();
+  return {active:function(){}};
+})();
+
+/* ---------- 6. сервер ---------- */
+var Server=(function(){
+  var BAL=[[3,4,3.0,2,2],[4,3,2.5,2,2],[5,3,2.0,3,2],[6,3,1.75,3,1],[7,2,1.5,3,1],[8,2,1.4,3,1],[9,2,1.3,3,1],[10,2,1.2,4,1],[11,2,1.1,4,1],[12,2,1.0,5,1],[13,2,1.0,5,1],[14,2,1.0,5,1]];
+  var PLOTS=[[180,0],[180,-72],[108,0],[180,72],[108,-72],[36,0],[108,72],[36,-72],[-36,0],[36,72],[-36,-72],[-108,0],[-36,72],[-108,-72],[-180,0],[-108,72],[-180,-72],[-180,72],[-252,0],[-252,72]];
+  var size=1;
+  var sl=$('#pl');
+  function calc(){
+    var pl=+sl.value;$('#plv').textContent=pl;
+    var msg='';
+    function ok(x){return (x===1?pl>=3:pl>=x*2)&&Math.ceil(pl/x)<=20}
+    if(pl>20&&size===1)size=2;
+    if(!ok(size)){size=[1,2,3].filter(function(x){return ok(x)&&(x>1||pl<=20)})[0]||3}
+    $$('.seg button').forEach(function(b){var s=+b.dataset.s;b.disabled=!ok(s)||(s===1&&pl>20);b.classList.toggle('on',s===size)});
+    if(pl>20)msg='Игроков больше, чем участков (20). Сервер запустит голосование: дуо или трио.';
+    else if(pl<4)msg='Для дуо нужно минимум 4 игрока, для трио 6.';
+    $('#msg').textContent=msg;
+    var t=Math.min(1,Math.max(0,(pl-3)/27));
+    var wood=Math.round((5000+4000*t)/100)*100,stone=Math.round((1000+500*t)/100)*100;
+    if(size===2)wood-=1000;
+    if(size>=3){wood-=2000;stone-=500}
+    var att=pl-size;
+    var row=BAL[Math.min(pl,14)-3];
+    var shells=Math.max(4,Math.ceil(att/2));
+    var rounds=Math.ceil(pl/size);
+    var items=[['Дерево защитнику',wood],['Камень защитнику',stone],['Нападающих',att],['Жизней у нападающего',row[1]],['Возрождение, с',row[3]],['Урон по постройкам',row[2].toString().replace('.',',')+'x'],['Патронов в дробовике',shells],['Раундов за игру',rounds],['Игроков в защите',size]];
+    var h='';items.forEach(function(x){h+='<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'});
+    $('#out').innerHTML=h;
+  }
+  sl.oninput=calc;
+  $('.seg').onclick=function(e){var b=e.target.closest('button');if(!b||b.disabled)return;size=+b.dataset.s;calc()};
+  /* карта */
+  var m='';
+  PLOTS.forEach(function(p,i){m+='<g><rect class="pl" data-i="'+i+'" x="'+(p[0]-35)+'" y="'+(p[1]-35)+'" width="70" height="70" tabindex="0"/><text x="'+p[0]+'" y="'+(p[1]+7)+'">'+(i+1)+'</text></g>'});
+  m+='<rect class="lb" x="215" y="-27" width="54" height="54"/><text x="242" y="6" style="font-size:14px">Лобби</text>';
+  $('#map').innerHTML=m;
+  function show(i){$('#mapTxt').textContent='Участок '+(i+1)+'. По очереди Живым он станет под номером '+(i+1)+'.'}
+  $('#map').addEventListener('mouseover',function(e){var r=e.target.closest('.pl');if(r)show(+r.dataset.i)});
+  $('#map').addEventListener('focusin',function(e){var r=e.target.closest('.pl');if(r)show(+r.dataset.i)});
+  var ordT=null;
+  $('#order').onclick=function(){
+    clearInterval(ordT);var rs=$$('#map .pl');rs.forEach(function(r){r.classList.remove('hi')});var i=0;
+    $('#mapTxt').textContent='Очередь идёт по возрастанию номера участка.';
+    ordT=setInterval(function(){if(i>0)rs[i-1].classList.remove('hi');if(i>=rs.length){clearInterval(ordT);return}rs[i].classList.add('hi');i++},REDUCED?50:380);
+  };
+  $('#again').onclick=function(){Build.reset();go(0)};
+  calc();
+})();
+
+hooks.items=function(i){Items.active(i===1)};
+hooks.def=function(i){Defense.active(i===3)};
+
+buildNav();
+var h0=STEPS.indexOf(location.hash.slice(1));
+go(h0>0?h0:0,true);
+})();
+</script>
+</body>
+</html>
