@@ -134,9 +134,9 @@ kbd{font-family:var(--body);font-size:12px;font-weight:600;border:1px solid var(
       <g fill="#04080f" opacity=".92"><g transform="translate(560 352)"><circle cy="-34" r="7"/><rect x="-6" y="-27" width="12" height="20" rx="2"/><path d="M-7-38l7-12 7 12z" fill="#e5384f"/></g><g transform="translate(600 354)"><circle cy="-34" r="7"/><rect x="-6" y="-27" width="12" height="20" rx="2"/></g><g transform="translate(655 352) scale(1.15)"><circle cy="-34" r="7"/><rect x="-6" y="-27" width="12" height="20" rx="2"/><path d="M-7-38l7-12 7 12z" fill="#e5384f"/></g></g>
     </svg>
     <div class="hero-body">
-      <p class="kicker">Режим для Rust</p>
+      <p class="kicker" style="text-transform:none;letter-spacing:.04em;line-height:1.5;font-size:15px"><a href="https://discord.gg/pfrust" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">discord.gg/pfrust</a><br>by admin451</p>
       <h1>Рождественский <em>кошмар</em></h1>
-      <p class="lead">Один игрок строит дом и держит оборону. Остальные становятся новогодними злодеями и штурмуют его. Потом роли меняются, пока каждый не побудет в защите.</p>
+      <p class="lead"><b>Пройди простой инструктаж.</b> Здесь шесть коротких шагов, на каждом можно нажимать и пробовать.</p><ol class="lead" style="margin:12px 0 0;padding-left:22px;font-size:16px"><li>Один игрок строит дом и держит оборону.</li><li>Остальные становятся новогодними злодеями и штурмуют его.</li><li>Потом роли меняются, пока каждый не побудет в защите.</li></ol>
       <button class="cta" id="startBtn" type="button">Начать игру</button>
       <div class="cd" id="cd" aria-live="polite"></div>
     </div>
@@ -200,7 +200,7 @@ kbd{font-family:var(--body);font-size:12px;font-weight:600;border:1px solid var(
 </style>
 <section class="step" id="s-items">
   <div class="sec-head"><p class="kicker">Шаг 2</p><h2 class="h2">Выберите предметы</h2>
-  <p class="sub">Игра показывает шесть пар из пятнадцати. В каждой паре берётся только один вариант. Не успели за 20 секунд, выбор делается случайно.</p></div>
+  <p class="sub">Выбирай что по душе.</p></div>
   <div class="choice" id="choice"></div>
   <div class="pool">
     <h3>Что может выпасть</h3>
@@ -259,7 +259,7 @@ kbd{font-family:var(--body);font-size:12px;font-weight:600;border:1px solid var(
 </style>
 <section class="step" id="s-build">
   <div class="sec-head"><p class="kicker">Шаг 3</p><h2 class="h2">Построй дом</h2>
-  <p class="sub">Двенадцать нажатий: девять на постройку и три на добычу дерева. Таймер идёт вниз только когда вы нажимаете, и приходит к нулю ровно на последнем действии.</p></div>
+  <p class="sub">Листай ниже.</p></div>
   <div class="hud">
     <div class="res"><svg class="gi"><use href="#g-log"/></svg><b id="wood">900</b><span>дерево</span></div>
     <div class="clock" id="clockBox"><small>СТРОЙКА</small><b id="clock">4:00</b></div>
@@ -277,7 +277,7 @@ kbd{font-family:var(--body);font-size:12px;font-weight:600;border:1px solid var(
       <button class="ghost" id="upF" type="button">Улучшить фундамент в камень</button>
       <button class="ghost" id="upW" type="button">Улучшить стены в камень</button>
     </div>
-    <p class="rule">Во время стройки стены можно улучшить до камня, фундаменты остаются деревянными. Во время обороны камень недоступен совсем. Улучшения не тратят время таймера.</p>
+    <p class="rule">Во время стройки стены можно улучшить до <b>камня</b>, фундаменты остаются деревянными. Во время обороны камень недоступен совсем. Улучшения не тратят время таймера.</p>
   </div>
 </section>
 
@@ -289,10 +289,16 @@ kbd{font-family:var(--body);font-size:12px;font-weight:600;border:1px solid var(
 .rhud small{color:var(--mute)}
 .dscene.ok{box-shadow:0 0 0 2px var(--green)}
 .dscene.no{box-shadow:0 0 0 2px var(--red);animation:sh .4s}
-.zw{animation:zw 7s linear infinite}
+.zl{animation-duration:10s;animation-iteration-count:infinite;animation-timing-function:linear}
+.zo,.crk{opacity:0}
+.crk{animation:10s linear infinite}
+.c1{animation-name:ck1}.c2{animation-name:ck2}.c3{animation-name:ck3}
+@keyframes ck1{0%,38%{opacity:0}39%,97%{opacity:1}100%{opacity:0}}
+@keyframes ck2{0%,54%{opacity:0}55%,97%{opacity:1}100%{opacity:0}}
+@keyframes ck3{0%,66%{opacity:0}67%,97%{opacity:1}100%{opacity:0}}
 @keyframes zw{0%{transform:translateX(70px);opacity:0}8%{opacity:1}55%{transform:translateX(0)}62%{transform:translateX(-5px)}70%{transform:translateX(0)}78%{transform:translateX(-5px)}86%{transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:0}}
 .bolt{animation:bolt 7s linear infinite;opacity:0}
-@keyframes bolt{0%,40%{transform:translateX(0);opacity:0}42%{opacity:1}56%{transform:translateX(120px);opacity:1}58%,100%{opacity:0}}
+@keyframes bolt{0%,40%{transform:translate(0,0);opacity:0}42%{opacity:1}56%{transform:translate(128px,110px);opacity:1}58%,100%{opacity:0}}
 .hitw{animation:hitw 7s linear infinite}
 @keyframes hitw{0%,55%{filter:none}62%,78%{filter:brightness(1.6)}70%,86%,100%{filter:none}}
 .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
@@ -330,8 +336,7 @@ kbd{font-family:var(--body);font-size:12px;font-weight:600;border:1px solid var(
     <div class="col yes"><h3>Можно</h3><p class="hint">Нажмите, чтобы попробовать</p><ul id="yes"></ul></div>
     <div class="col nope"><h3>Нельзя</h3><p class="hint">Нажмите, чтобы попробовать</p><ul id="nope"></ul></div>
   </div>
-  <div class="chat" id="chat"><span class="t">Чат игры</span></div>
-  <div class="also">
+    <div class="also">
     <div><b>Кровотечения нет</b><span>Живой не умрёт от потери крови.</span></div>
     <div><b>Больше 8 дверей</b><span>Двери слабеют: взрывы наносят ещё в 1,5 раза, ближний бой в 4 раза больше.</span></div>
     <div><b>Раунд кончается</b><span>Когда время вышло или Живой погиб. Следующий участок получает свою очередь.</span></div>
@@ -350,7 +355,7 @@ kbd{font-family:var(--body);font-size:12px;font-weight:600;border:1px solid var(
 .cc-b .ab{font-weight:600}
 .cc-b p{color:var(--mute);font-size:14px}
 .cc-b .wp{font-size:13px;border-top:1px solid var(--line);padding-top:8px}
-.demo{height:78px;border:1px dashed var(--line);border-radius:3px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;font-size:13px;color:var(--mute);text-align:center;overflow:hidden}
+.demo{min-height:78px;border:1px dashed var(--line);border-radius:3px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;font-size:13px;color:var(--mute);text-align:center}
 .chip{border:1px solid var(--line);background:#0d1530;padding:3px 7px;border-radius:2px;font-size:12px;white-space:nowrap;transition:.2s}
 .chip.hot{border-color:var(--gold);background:#2a2208;color:var(--gold)}
 .def{width:26px;height:44px;position:relative}
@@ -529,13 +534,13 @@ addEventListener('hashchange',function(){var k=STEPS.indexOf(location.hash.slice
 /* ---------- 1. старт ---------- */
 (function(){
   var btn=$('#startBtn'),cd=$('#cd'),busy=false;
-  cd.innerHTML='<p>В лобби 12 игроков. Нажмите, чтобы запустить раунд.</p>';
+  cd.innerHTML='<p>В лобби 12 игроков. Нажмите, чтобы запустить инструктаж.</p>';
   btn.onclick=function(){
     if(busy)return;busy=true;btn.disabled=true;
     var n=3;
     (function tick(){
       if(n>0){cd.innerHTML='<div class="big">'+n+'</div><p>Игра начинается</p>';n--;setTimeout(tick,REDUCED?250:800)}
-      else{cd.innerHTML='<p><b>Вы строите на участке №7.</b> Сейчас выберете предметы.</p>';setTimeout(function(){busy=false;btn.disabled=false;cd.innerHTML='<p>В лобби 12 игроков. Нажмите, чтобы запустить раунд.</p>';go(1)},REDUCED?300:1100)}
+      else{cd.innerHTML='<p><b>Вы строите на участке №7.</b> Сейчас выберете предметы.</p>';setTimeout(function(){busy=false;btn.disabled=false;cd.innerHTML='<p>В лобби 12 игроков. Нажмите, чтобы запустить инструктаж.</p>';go(1)},REDUCED?300:1100)}
     })();
   };
 })();
@@ -706,15 +711,48 @@ var Build=(function(){
 
 /* ---------- 4. оборона ---------- */
 var Defense=(function(){
-  function zomb(x,col,hat,delay){
-    return '<g transform="translate('+x+' 290)"><g class="zw" style="animation-delay:'+delay+'s"><rect x="-5" y="-12" width="4" height="12" fill="#27304f"/><rect x="1" y="-12" width="4" height="12" fill="#27304f"/><rect x="-7" y="-28" width="14" height="17" rx="2" fill="'+col+'"/><path d="M-7-24l-9 7M7-24l9 7" stroke="#cdd8c4" stroke-width="3" stroke-linecap="round"/><circle cy="-35" r="7" fill="#c9d6c1"/>'+hat+'</g></g>';
+  var ZX=[350,376,402],ZY=[292,300,308],DIE=[52,62,72],COL=['#c92f45','#ecf3ff','#9fd8ee'];
+  var HAT=['<path d="M-7-38l7-14 7 14z" fill="#e5384f"/><circle cy="-53" r="2.5" fill="#fff"/>','<rect x="-6" y="-46" width="12" height="8" fill="#10151f"/>',''];
+  var DROP=[[-14,-10],[-6,-18],[10,-14],[18,-4],[-20,2],[4,-24]];
+  var BV=[[8,110],[34,118],[60,126]],BP=['M22-22l1 12','M22-22l3.3 11.5','M22-22l5.3 10.9'];
+  var PD=[110,88,66,44,22,0];
+  function kfs(){
+    var s='';
+    PD.forEach(function(d,i){var a=4+30*(1-d/110);s+='@keyframes zf'+i+'{0%,'+(a-.1).toFixed(1)+'%{opacity:0}'+a.toFixed(1)+'%,97%{opacity:.8}100%{opacity:0}}'});
+    DIE.forEach(function(d,n){
+      var k=n+1,w='',lw='',p,j=0;
+      for(p=38;p<d-2;p+=8)w+=p+'%{transform:translate(-5px,0) rotate(0deg)}'+(p+4)+'%{transform:translate(0,0) rotate(0deg)}';
+      s+='@keyframes zb'+k+'{0%{transform:translate(110px,0) rotate(0deg);opacity:0}4%{opacity:1}34%{transform:translate(0,0) rotate(0deg)}'+w+d+'%{transform:translate(0,0) rotate(0deg)}'+(d+4)+'%{transform:translate(9px,0) rotate(60deg)}'+(d+7)+'%{transform:translate(15px,0) rotate(88deg)}97%{transform:translate(15px,0) rotate(88deg);opacity:1}100%{transform:translate(15px,0) rotate(88deg);opacity:0}}';
+      for(p=8;p<=32;p+=6,j++)lw+=p+'%{transform:rotate('+(j%2?'var(--ar)':'calc(var(--ar) * -1)')+')}';
+      s+='@keyframes zl'+k+'{0%{transform:rotate(0deg)}'+lw+'34%,'+d+'%{transform:rotate(0deg)}'+(d+5)+'%,97%{transform:rotate(var(--dr))}100%{transform:rotate(var(--dr))}}';
+      s+='@keyframes za'+k+'{0%,'+d+'%{transform:rotate(0deg)}'+(d+4)+'%{transform:rotate(var(--dr))}'+(d+8)+'%,97%{transform:rotate(calc(var(--dr) * .55))}100%{transform:rotate(calc(var(--dr) * .55))}}';
+      s+='@keyframes zh'+k+'{0%,'+d+'%{transform:rotate(0deg)}'+(d+5)+'%{transform:rotate(35deg)}'+(d+9)+'%,97%{transform:rotate(20deg)}100%{transform:rotate(20deg)}}';
+      s+='@keyframes zd'+k+'{0%,'+d+'%{transform:translate(0,0);opacity:0}'+(d+.5)+'%{transform:translate(0,0);opacity:1}'+(d+5)+'%{transform:translate(var(--dx),var(--dy));opacity:1}'+(d+10)+'%{transform:translate(var(--dx),calc(var(--dy) + 26px));opacity:0}100%{opacity:0}}';
+      s+='@keyframes zp'+k+'{0%,'+(d+1)+'%{transform:scale(0);opacity:0}'+(d+2)+'%{opacity:1}'+(d+14)+'%,97%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}';
+      s+='@keyframes zt'+k+'{0%,'+(d-6)+'%{transform:translate(0,0);opacity:0}'+(d-5.5)+'%{transform:translate(0,0);opacity:1}'+(d-.5)+'%{transform:translate('+BV[n][0]+'px,'+BV[n][1]+'px);opacity:1}'+d+'%{transform:translate('+BV[n][0]+'px,'+BV[n][1]+'px);opacity:0}100%{opacity:0}}';
+    });
+    return s;
+  }
+  var kst=document.createElement('style');kst.textContent=kfs();document.head.appendChild(kst);
+  function zsvg(n){
+    var k=n+1,s='<g transform="translate('+ZX[n]+' '+ZY[n]+')">';
+    PD.forEach(function(d,i){s+='<ellipse class="zl zo" style="animation-name:zf'+i+'" cx="'+d+'" cy="'+(1+(i%2)*2)+'" rx="4.5" ry="1.8" fill="#8ea2cc"/>'});
+    s+='<g transform="translate(18 3)"><ellipse class="zl zo" style="animation-name:zp'+k+'" rx="20" ry="4.5" fill="#8f1d2c"/><ellipse class="zl zo" style="animation-name:zp'+k+'" cx="-9" cy="2" rx="8" ry="2.5" fill="#a52334"/></g>';
+    s+='<g class="zl" style="animation-name:zb'+k+'">';
+    s+='<g class="zl" style="animation-name:zl'+k+';transform-origin:-3px -12px;--ar:22deg;--dr:25deg"><rect x="-5" y="-12" width="4" height="12" fill="#27304f"/></g>';
+    s+='<g class="zl" style="animation-name:zl'+k+';transform-origin:3px -12px;--ar:-22deg;--dr:-20deg"><rect x="1" y="-12" width="4" height="12" fill="#27304f"/></g>';
+    s+='<rect x="-7" y="-28" width="14" height="17" rx="2" fill="'+COL[n]+'"/>';
+    s+='<g class="zl" style="animation-name:za'+k+';transform-origin:-7px -24px;--dr:80deg"><path d="M-7-24l-15-3" stroke="#cdd8c4" stroke-width="3" stroke-linecap="round"/></g>';
+    s+='<g class="zl" style="animation-name:za'+k+';transform-origin:7px -24px;--dr:-80deg"><path d="M7-24l9 7" stroke="#cdd8c4" stroke-width="3" stroke-linecap="round"/></g>';
+    s+='<g class="zl" style="animation-name:zh'+k+';transform-origin:0 -28px"><circle cy="-35" r="7" fill="#c9d6c1"/>'+HAT[n]+'</g>';
+    s+='</g>';
+    DROP.forEach(function(q){s+='<circle class="zl zo" r="2.3" cy="-22" fill="#b3202f" style="animation-name:zd'+k+';--dx:'+q[0]+'px;--dy:'+q[1]+'px"/>'});
+    return s+'</g>';
   }
   var extra=
-    zomb(470,'#c92f45','<path d="M-7-38l7-14 7 14z" fill="#e5384f"/><circle cy="-53" r="2.5" fill="#fff"/>',0)+
-    zomb(494,'#ecf3ff','<rect x="-6" y="-46" width="12" height="8" fill="#10151f"/>',1.1)+
-    zomb(518,'#9fd8ee','',2.2)+
-    '<g class="hitw"><rect x="436" y="196" width="14" height="80" fill="none"/></g>'+
-    '<g transform="translate(320 182)"><rect x="-5" y="-12" width="4" height="12" fill="#2f4c9c"/><rect x="1" y="-12" width="4" height="12" fill="#2f4c9c"/><rect x="-7" y="-28" width="14" height="17" rx="2" fill="#3e63c8"/><circle cy="-35" r="7" fill="#f0d2b4"/><path d="M-7-38h14v-3h-14z" fill="#8a5a2b"/><path d="M5-22h16" stroke="#cdd8f5" stroke-width="3" stroke-linecap="round"/><g class="bolt"><path d="M22-22h12" stroke="#f2b84a" stroke-width="2.4" stroke-linecap="round"/></g></g>';
+    '<g fill="none" stroke="#140a05" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="crk c1" d="M320 214l-4 12 6 8-5 10"/><path class="crk c2" d="M333 220l-7 14 6 6-8 14M308 226l8 10-4 9"/><path class="crk c3" d="M312 250l10 6-3 10M326 240l8 4M320 262l-6 10"/><path class="crk c3" d="M312 238v12M331 232v16" stroke="#8f1d2c" stroke-width="2.6"/></g>'+
+    zsvg(0)+zsvg(1)+zsvg(2)+
+    '<g transform="translate(320 182)"><rect x="-5" y="-12" width="4" height="12" fill="#2f4c9c"/><rect x="1" y="-12" width="4" height="12" fill="#2f4c9c"/><rect x="-7" y="-28" width="14" height="17" rx="2" fill="#3e63c8"/><circle cy="-35" r="7" fill="#f0d2b4"/><path d="M-7-38h14v-3h-14z" fill="#8a5a2b"/><path d="M5-22h16" stroke="#cdd8f5" stroke-width="3" stroke-linecap="round"/>'+[0,1,2].map(function(n){return '<g class="zl zo" style="animation-name:zt'+(n+1)+'"><path d="'+BP[n]+'" stroke="#f2b84a" stroke-width="2.4" stroke-linecap="round"/></g>'}).join('')+'</g>';
   var YES=[
    ['Достроить и укрепить дом на своём участке','ok','Построено на участке №7.'],
    ['Улучшить постройку до дерева','ok','Улучшено до дерева.'],
@@ -728,10 +766,8 @@ var Defense=(function(){
    ['Улучшать в камень во время обороны','no','Во время обороны улучшать в камень нельзя.'],
    ['Улучшать фундамент в камень','no','Фундаменты нельзя улучшать в камень.'],
    ['Строить ближе 5 метров к стене участка','no','Нельзя строить ближе 5 м к стене плота.'],
-   ['Строить на чужом участке','no','Строить можно только на своём плоту.'],
    ['Ставить ловушку с дробовиком вне зоны шкафа','no','Ловушку с дробовиком можно поставить только после шкафа, в его зоне.'],
-   ['Подбирать или открывать свои турели и ловушки','no','Действие недоступно: турели и ловушки не поднять.'],
-   ['Выйти за стены своего участка','no','Вы возвращены на участок Живого.']
+   ['Подбирать или открывать свои турели и ловушки','no','Действие недоступно: турели и ловушки не поднять.']
   ];
   var lines=[],tm=null,tt=210,iv=null;
   function list(id,arr,icon){
@@ -742,8 +778,7 @@ var Defense=(function(){
   function say(r){
     var sc=$('#dScene');sc.classList.remove('ok','no');void sc.offsetWidth;sc.classList.add(r[1]);
     setTimeout(function(){sc.classList.remove('ok','no')},700);
-    lines.push('<div class="ln '+r[1]+'"><b>[ZS]</b> '+r[2]+'</div>');if(lines.length>5)lines.shift();
-    $('#chat').innerHTML='<span class="t">Чат игры</span>'+lines.join('');
+    toast(r[2],r[1]);
   }
   $('#dScene').innerHTML=houseSVG({id:'d',all:1,extra:extra});
   $('#dScene svg').classList.add('stone');
